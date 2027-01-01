@@ -24,9 +24,10 @@ jobs:
           fastspice --version 2>&1 | grep -F "$VERSION"
           tr -d '\000' < nominal.log | grep -Ei 'vout.*0\.6321'
           test -s nominal.raw
-          if [[ "$RUNNER_ARCH" == X64 ]]; then
-            dir=$(dirname "$(command -v fastspice)")
-            helper=fastspice-ami
-            if [[ "$RUNNER_OS" == Windows ]]; then helper+=.exe; fi
-            test -x "$dir/$helper"
+          dir=$(dirname "$(command -v fastspice)")
+          if [[ "$RUNNER_ARCH" == X64 && "$RUNNER_OS" == Linux ]]; then
+            test -x "$dir/fastspice-ami"
+          fi
+          if [[ "$RUNNER_ARCH" == X64 || "$RUNNER_OS" == macOS ]]; then
+            test -x "$dir/fastspice-ami.exe"
           fi

@@ -11,7 +11,7 @@ import urllib.request
 import zipfile
 
 ROOT = Path(__file__).resolve().parent
-VERSION = "1.2.0"
+VERSION = "1.3.0"
 TARGETS = {
     ("Linux", "arm64"): "aarch64-unknown-linux-musl",
     ("Linux", "x64"): "x86_64-unknown-linux-musl",
@@ -36,8 +36,11 @@ def install(target, folder):
     if hashlib.sha256(temp.read_bytes()).hexdigest() != expected:
         raise SystemExit("FastSpice release checksum mismatch")
     programs = [binary]
-    if target.startswith("x86_64-"):
-        programs.append("fastspice-ami.exe" if windows else "fastspice-ami")
+    if target == "x86_64-unknown-linux-musl":
+        programs.append("fastspice-ami")
+    # Windows x64 models also run under Wine on x64 Linux and Apple silicon.
+    if target.startswith("x86_64-") or target == "aarch64-apple-darwin":
+        programs.append("fastspice-ami.exe")
     with (zipfile.ZipFile(temp) if windows else tarfile.open(temp)) as package:
         for filename in [*programs, "LICENSE", "THIRD_PARTY.md"]:
             path = name + "/" + filename
